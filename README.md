@@ -1,5 +1,8 @@
 # JaalCheck — Phishing Link & Scam Message Checker for India
 
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+
+**🔴 Live demo: [jaalcheck.embarko.app](https://jaalcheck.embarko.app)**
 **Paste any link or message. Know in seconds if it's a scam — and exactly why.**
 
 ## The problem
@@ -68,3 +71,7 @@ Sample messages: a "KYC expired, share your OTP" SMS is flagged as a scam with 5
 ---
 
 Built by **Amartya Kushwaha** for the **JioCoder Hackathon 2026**.
+
+## License
+
+See [LICENSE](LICENSE) for the license terms.
