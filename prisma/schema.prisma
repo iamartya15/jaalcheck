@@ -1,0 +1,103 @@
+
+// JaalCheck data model. NOT wired until DATABASE_URL (Neon/Supabase) exists.
+// Guest mode + local history are the live path today. See docs/STACK.md.
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+model User {
+  id         String    @id @default(cuid())
+  email      String    @unique
+  name       String?
+  locale     String    @default("hi")
+  plan       String    @default("free")
+  elderMode  Boolean   @default(false)
+  theme      String    @default("light")
+  createdAt  DateTime  @default(now())
+  deletedAt  DateTime?
+  scans      Scan[]
+  apiKeys    ApiKey[]
+  quizAttempts QuizAttempt[]
+}
+
+model Scan {
+  id            String   @id @default(cuid())
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id])
+  type          String   // link | message
+  inputHash     String   // sha256, raw input never stored by default
+  inputPreview  String?  // only with explicit user consent
+  riskScore     Int
+  confidence    String
+  verdict       String
+  signalsJson   Json
+  checksSkipped Json
+  shareToken    String?  @unique
+  sharedAt      DateTime?
+  createdAt     DateTime @default(now())
+  signals       Signal[]
+  @@index([userId, createdAt])
+  @@index([inputHash])
+}
+
+model Signal {
+  id          String @id @default(cuid())
+  scanId      String
+  scan        Scan   @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  code        String
+  label       String
+  severity    String
+  weight      Int
+  explanation String
+}
+
+model ThreatReport {
+  id           String   @id @default(cuid())
+  reporterId   String?
+  type         String   // link | message | phone | upi
+  valueHash    String
+  valuePreview String?
+  description  String?
+  status       String   @default("pending") // pending | confirmed | rejected
+  createdAt    DateTime @default(now())
+  @@index([status, createdAt])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  keyHash    String    @unique
+  label      String
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  score     Int
+  total     Int
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String
+  target    String
+  metaJson  Json?
+  createdAt DateTime @default(now())
+}
+
+model TrendItem {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  region      String?
+  severity    String
+  source      String
+  activeFrom  DateTime
+  activeTo    DateTime?
+}
